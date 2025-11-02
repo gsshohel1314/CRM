@@ -46,4 +46,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function leads()
+    {
+        return $this->hasMany(Lead::class);
+    }
+
+    public function leadHistories()
+    {
+        return $this->hasMany(LeadHistory::class);
+    }
 }

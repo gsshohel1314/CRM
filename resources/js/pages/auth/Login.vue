@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { Form, Link } from "@inertiajs/vue3";
-import AuthLayout from "../../components/layout/AuthLayout.vue";
+import AuthLayout from "../../Layouts/AuthLayout.vue";
 import { EyeIcon, EyeSlashIcon } from '@heroicons/vue/24/outline'
 
 const showPassword = ref(false);

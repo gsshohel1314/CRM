@@ -3,9 +3,10 @@
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LeadController;
 
 Route::get('/', function () {
-    return redirect()->route('dashboard');
+    return redirect()->route('leads.index');
 });
 
 Route::middleware('guest')->group(function () {
@@ -18,8 +19,5 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
-    
-    Route::get('/dashboard', function () {
-        return Inertia::render('Dashboard');
-    })->name('dashboard');
+    Route::resource('leads', LeadController::class)->except(['create', 'edit', 'show']);
 });
