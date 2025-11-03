@@ -10,16 +10,25 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\StoreLeadRequest;
 use App\Http\Requests\UpdateLeadRequest;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class LeadController extends Controller
 {
+    use AuthorizesRequests;
+    
     public function index()
     {
+        $this->authorize('viewAny', Lead::class);
+
         $leads = Lead::with('user', 'leadHistories')
+            ->where('user_id', Auth::id()) // only show leads of the authenticated user
             ->when(request('search'), function ($q) {
-                $q->where('customer_name', 'like', '%'.request('search').'%')
-                    ->orWhere('company_name', 'like', '%'.request('search').'%')
-                    ->orWhere('phone', 'like', '%'.request('search').'%');
+                $search = request('search');
+                $q->where(function ($qq) use ($search) {
+                    $qq->where('customer_name', 'like', "%{$search}%")
+                       ->orWhere('company_name', 'like', "%{$search}%")
+                       ->orWhere('phone', 'like', "%{$search}%");
+                });
             })
             ->when(request('status'), function($q) {
                 $q->where('status', request('status'));
@@ -39,6 +48,8 @@ class LeadController extends Controller
 
     public function store(StoreLeadRequest $request)
     {
+        $this->authorize('create', Lead::class);
+
         DB::beginTransaction();
         try {
             $data = $request->validated();
@@ -65,6 +76,8 @@ class LeadController extends Controller
   
     public function update(UpdateLeadRequest $request, Lead $lead)
     {
+        $this->authorize('update', $lead);
+
         DB::beginTransaction();
         try {
             $data = $request->validated();
@@ -93,9 +106,7 @@ class LeadController extends Controller
 
     public function destroy(Lead $lead)
     {
-        if ($lead->user_id !== Auth::id()) {
-            abort(403, 'You are not authorized to delete this lead.');
-        }
+        $this->authorize('delete', $lead);
 
         $lead->delete();
 

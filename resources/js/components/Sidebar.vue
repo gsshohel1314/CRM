@@ -25,7 +25,7 @@ const signOut = () => {
                     :class="{'bg-gray-100': page.props.currentUrl === route('leads.index')}"
                 >
                     <UserGroupIcon class="size-5" />
-                    <span class="flex-1 ms-3 whitespace-nowrap">Users</span>
+                    <span class="flex-1 ms-3 whitespace-nowrap">Leads</span>
                 </Link>
             </li>
 
