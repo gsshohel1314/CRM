@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, useForm } from '@inertiajs/vue3';
 import AdminLayout from "../../Layouts/AdminLayout.vue";
 import Modal from "../../components/Modal.vue";
 import LeadForm from "../../components/LeadForm.vue";
@@ -12,8 +12,33 @@ import {
 } from "@heroicons/vue/24/solid";
 
 const props = defineProps({
-    leads: Object
+    leads: Object,
+    filters: Object
 });
+
+const statuses = ['New Lead', 'In Followup', 'Potential', 'High Potential', 'Converted', 'Unqualified', 'Lost'];
+
+const form = useForm({
+    search: props.filters.search ?? '',
+    status: props.filters.status ?? '',
+    followup_date: props.filters.followup_date ?? '',
+});
+
+const search = () => {
+    form.get(route('leads.index'), {
+        preserveState: true,
+        replace: true,
+        preserveScroll: true,
+    });
+};
+
+const reset = () => {
+    form.reset();
+    router.get(route('leads.index'), {}, {
+        replace: true,
+        preserveScroll: true
+    });
+};
 
 const showDetailsModal = ref(false);
 const showCreateModal = ref(false);
@@ -67,6 +92,30 @@ const changePage = (url) => {
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-xl font-semibold text-gray-700">Leads List</h2>
                 <button @click="openCreateModal" type="button" class="text-white bg-blue-500 hover:bg-blue-600 font-medium rounded-lg text-sm px-4 py-2">Add New</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <input 
+                    v-model="form.search" 
+                    @input="search" 
+                    placeholder="Search..." 
+                    class="border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2" 
+                >
+                <select 
+                    v-model="form.status" 
+                    @change="search" 
+                    class="border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2"
+                >
+                    <option value="">All Status</option>
+                    <option v-for="status in statuses" :value="status">{{ status }}</option>
+                </select>
+                <input 
+                    type="date" 
+                    v-model="form.followup_date" 
+                    @change="search" 
+                    class="border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2"
+                >
+                <button @click="reset" class="text-white bg-blue-500 hover:bg-blue-600 font-medium rounded-lg text-sm">Reset</button>
             </div>
 
             <div class="overflow-x-auto">

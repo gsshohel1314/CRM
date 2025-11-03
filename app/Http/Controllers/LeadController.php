@@ -15,10 +15,25 @@ class LeadController extends Controller
 {
     public function index()
     {
-        $leads = Lead::with('user', 'leadHistories')->latest('id')->paginate(5);
+        $leads = Lead::with('user', 'leadHistories')
+            ->when(request('search'), function ($q) {
+                $q->where('customer_name', 'like', '%'.request('search').'%')
+                    ->orWhere('company_name', 'like', '%'.request('search').'%')
+                    ->orWhere('phone', 'like', '%'.request('search').'%');
+            })
+            ->when(request('status'), function($q) {
+                $q->where('status', request('status'));
+            })
+            ->when(request('followup_date'), function($q) {
+                $q->whereDate('followup_date', request('followup_date'));
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         return Inertia::render('leads/Index', [
-            'leads' => $leads
+            'leads' => $leads,
+            'filters' => request()->all(['search', 'status', 'followup_date'])
         ]);
     }
 
